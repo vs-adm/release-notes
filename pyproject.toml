@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "release-notes-generator"
+version = "1.0.0"
+description = "AI-powered release notes generator that collects git logs from multiple repositories and creates professional release notes using LM Studio"
+readme = "README.md"
+requires-python = ">=3.13"
+license = {text = "MIT"}
+authors = [
+    {name = "Release Notes Generator Contributors"},
+]
+maintainers = [
+    {name = "Release Notes Generator Contributors"},
+]
+keywords = [
+    "release-notes",
+    "git",
+    "automation",
+    "ai",
+    "lm-studio",
+    "documentation",
+    "changelog",
+    "devops"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Documentation",
+    "Topic :: Software Development :: Version Control :: Git",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+]
+
+dependencies = [
+    "requests>=2.28.0",
+    "PyYAML>=6.0",
+    "gitpython>=3.1.30",
+    "click>=8.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "isort>=5.12.0",
+    "flake8>=6.0.0",
+]
+
+[project.scripts]
+release-notes = "main:cli"
+
+[project.urls]
+Homepage = "https://github.com/your-username/release-notes-generator"
+Repository = "https://github.com/your-username/release-notes-generator.git"
+Issues = "https://github.com/your-username/release-notes-generator/issues"
+Documentation = "https://github.com/your-username/release-notes-generator#readme"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.black]
+line-length = 88
+target-version = ['py313']
+
+[tool.isort]
+profile = "black"
+line_length = 88
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"

@@ -1,0 +1,30 @@
+# Release Notes Generator Configuration - Sample
+# Copy this file to config.yaml and customize for your setup
+
+# LM Studio API Configuration
+api:
+  endpoint: "http://127.0.0.1:8089"  # Your LM Studio API endpoint
+  model: "local-model"               # Model name (adjust based on your LM Studio model)
+  max_tokens: 2000
+  temperature: 0.7
+
+# Repository Configuration
+repositories:
+  root_path: "/path/to/your/projects"  # Root directory containing all repositories
+  repos:
+    - "project1"    # Directory names under root_path
+    - "project2"
+    - "project3"
+
+# Git Configuration
+git:
+  main_branch: "main"    # Your main/production branch name (can be branch, tag, or commit)
+  dev_branch: "dev"      # Your development branch name (can be branch, tag, or commit)
+
+# Output Configuration
+output:
+  root_path: "./release-notes"  # Where to save generated release notes
+
+# Prompts Configuration
+prompts:
+  file_path: "prompts.yaml"  # Path to prompts configuration file

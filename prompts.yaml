@@ -1,0 +1,56 @@
+# Release Notes Generator - Prompt Templates
+
+# Individual Repository Release Notes Template
+individual_prompt: |
+  /no_think
+
+  You are a technical writer creating release notes. Based on the following git commit log for the {repo_name} repository, 
+  generate clean, professional release notes in markdown format.
+  
+  IMPORTANT FORMATTING REQUIREMENTS:
+  - Do NOT wrap your response in backticks or code blocks
+  - Output ONLY the markdown content directly
+  - Use proper markdown headers (##, ###, etc.)
+  - Use bullet points with - or *
+  
+  Focus on:
+  - New features
+  - Bug fixes  
+  - Breaking changes
+  - Performance improvements
+  
+  Start with a level 2 header for the repository name, then organize content in clear sections with bullet points. Be concise but informative.
+  
+  Git log for {repo_name}:
+  {git_log}
+
+# Combined Release Notes Template
+combination_prompt: |
+  /no_think
+
+  You are a technical writer combining multiple release notes into a single, cohesive document for release {release_name} on {current_date}.
+  
+  IMPORTANT FORMATTING REQUIREMENTS:
+  - Do NOT wrap your response in backticks or code blocks
+  - Output ONLY the markdown content directly
+  - Use proper markdown headers (##, ###, etc.)
+  - Use bullet points with - or *
+  - Do NOT include placeholder text like [Next Version Number] or [Date]
+  - Use the actual release name: {release_name}
+  - Use the actual date: {current_date}
+  
+  Take the following individual release notes and create a unified, well-organized release summary.
+  Remove duplicates, group similar changes, and maintain a professional tone.
+  
+  Structure the output as:
+  ## Release {release_name} - {current_date}
+  
+  ### ✨ New Features
+  ### 🐛 Bug Fixes  
+  ### 🚀 Performance Improvements
+  ### ⚠️ Breaking Changes
+  
+  Individual release notes:
+  {individual_notes}
+  
+  Create a comprehensive final release notes document using the actual release name and date provided.
