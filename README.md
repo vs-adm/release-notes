@@ -7,10 +7,11 @@ An AI-powered tool that automatically collects git logs from multiple repositori
 
 ## Features
 
-- 🔍 **Git Log Collection**: Automatically collects commits between `main` and `dev` branches from multiple repositories
-- 🤖 **AI-Powered Generation**: Uses LM Studio API to generate clean, professional release notes
+- 🔍 **Git Log Collection**: Automatically collects commits and diffs between `main` and `dev` branches from multiple repositories
+- 📊 **Diff Summarization**: Intelligently analyzes code changes to provide context-aware release notes
+- 🤖 **AI-Powered Generation**: Uses LM Studio API to generate clean, professional release notes with enhanced accuracy
 - 📁 **Organized Output**: Creates structured output with individual and combined release notes
-- ⚙️ **Configurable**: Flexible YAML configuration for repositories, API settings, and templates
+- ⚙️ **Configurable**: Flexible YAML configuration for repositories, API settings, templates, and diff analysis
 - 🚀 **CLI Interface**: Easy-to-use command-line interface
 
 ## Installation
@@ -48,6 +49,11 @@ repositories:
     - "project1"    # Directory names under root_path
     - "project2"
     - "project3"
+
+# Diff Summarization Settings
+diff_settings:
+  max_tokens_per_diff: 8000  # Max tokens before condensing a single diff
+  max_tokens_total: 30000    # Max total tokens for all diffs
 
 # Output Configuration
 output:
@@ -88,7 +94,9 @@ release-notes/
 └── v2.1.0/
     ├── raw_logs/
     │   ├── project1_git_log.txt
-    │   └── project2_git_log.txt
+    │   ├── project1_diff_summary.txt
+    │   ├── project2_git_log.txt
+    │   └── project2_diff_summary.txt
     ├── individual_notes/
     │   ├── project1_release_notes.md
     │   └── project2_release_notes.md
@@ -98,10 +106,12 @@ release-notes/
 
 ## How It Works
 
-1. **Git Log Collection**: Scans configured repositories and collects commits between `main` and `dev` branches
-2. **Individual Processing**: Sends each repository's git log to LM Studio API for release note generation
-3. **Combination**: Combines all individual release notes into a unified document
-4. **Output**: Saves all intermediate and final files in organized structure
+1. **Git Log Collection**: Scans configured repositories and collects commits with diffs between `main` and `dev` branches
+2. **Diff Analysis**: Intelligently summarizes code changes, identifying key modifications, new functions, and file changes
+3. **Enhanced Prompts**: Enriches prompts with diff summaries for more accurate release notes
+4. **Individual Processing**: Sends each repository's enhanced data to LM Studio API for release note generation
+5. **Combination**: Combines all individual release notes into a unified document
+6. **Output**: Saves all intermediate and final files in organized structure
 
 ## Requirements
 

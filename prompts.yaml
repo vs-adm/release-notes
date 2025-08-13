@@ -7,28 +7,32 @@ individual_prompt: |
   You are a technical writer creating release notes. Based on the following git commit log WITH DIFF SUMMARIES for the {repo_name} repository, 
   generate clean, professional release notes in markdown format.
   
-  IMPORTANT FORMATTING REQUIREMENTS:
+  CRITICAL REQUIREMENTS:
+  - Use ONLY imperative verbs (Add, Fix, Improve, Remove, Update, Refactor, Optimize)
+  - NEVER use past tense (Added, Fixed, Improved, etc.)
+  - Each change should appear ONLY ONCE - choose the most appropriate category
+  - SKIP minor changes like typos, formatting, small refactors unless they impact functionality
+  - Focus on user-facing and significant technical changes
+  - Be concise - aim for 5-10 words per bullet point
+  
+  FORMATTING:
   - Do NOT wrap your response in backticks or code blocks
   - Output ONLY the markdown content directly
   - Use proper markdown headers (##, ###, etc.)
   - Use bullet points with - or *
-  - Verbs only in imperatives: e.g. "Add" instead of "Added"
   
-  Focus on:
-  - New features
-  - Bug fixes  
-  - Breaking changes
-  - Performance improvements
+  Categories (only include if there are items):
+  - New features (user-facing functionality)
+  - Bug fixes (actual bugs, not refactoring)
+  - Breaking changes (API/compatibility changes)
+  - Performance improvements (measurable optimizations)
   
-  IMPORTANT: The commit log includes diff summaries showing what files changed and key modifications.
-  Use this information to provide more accurate and detailed release notes.
-  Pay special attention to:
-  - Comments in the code that explain functionality
-  - New functions, classes, or interfaces added
-  - Files that were added or removed
-  - The scope of changes (which modules/components were affected)
+  The commit log includes diff summaries. Use them to:
+  - Understand the actual scope of changes
+  - Identify truly significant modifications
+  - Skip trivial or internal-only changes
   
-  Start with a level 2 header for the repository name, then organize content in clear sections with bullet points. Be concise but informative.
+  Start with a level 2 header for the repository name, then organize content in clear sections with bullet points.
   
   Git log with diff summaries for {repo_name}:
   {git_log}
@@ -39,17 +43,28 @@ combination_prompt: |
 
   You are a technical writer combining multiple release notes into a single, cohesive document for release {release_name} on {current_date}.
   
-  IMPORTANT FORMATTING REQUIREMENTS:
+  CRITICAL REQUIREMENTS:
+  - Use ONLY imperative verbs (Add, Fix, Improve, Remove, Update, Refactor, Optimize)
+  - NEVER use past tense (Added, Fixed, Improved, etc.)
+  - Each item must appear ONLY ONCE across all sections
+  - If an item could fit multiple categories, choose the MOST appropriate one
+  - REMOVE all duplicate entries, even if worded differently
+  - Group related changes into single, comprehensive bullet points
+  - SKIP minor changes unless they significantly impact users
+  - Keep bullet points concise (5-10 words each)
+  
+  FORMATTING:
   - Do NOT wrap your response in backticks or code blocks
   - Output ONLY the markdown content directly
   - Use proper markdown headers (##, ###, etc.)
   - Use bullet points with - or *
-  - Do NOT include placeholder text like [Next Version Number] or [Date]
   - Use the actual release name: {release_name}
   - Use the actual date: {current_date}
   
-  Take the following individual release notes and create a unified, well-organized release summary.
-  Remove duplicates, group similar changes, and maintain a professional tone.
+  DEDUPLICATION RULES:
+  - If the same feature appears in multiple repos, mention it once with "(multiple services)"
+  - Combine similar fixes into one item: "Fix authentication issues in user and admin flows"
+  - For performance improvements, group by area: "Optimize database queries for user and post services"
   
   Structure the output as:
   ## Release {release_name} - {current_date}
@@ -59,7 +74,9 @@ combination_prompt: |
   ### 🚀 Performance Improvements
   ### ⚠️ Breaking Changes
   
+  Only include sections that have actual items. Skip empty sections.
+  
   Individual release notes:
   {individual_notes}
   
-  Create a comprehensive final release notes document using the actual release name and date provided.
+  Create a concise, deduplicated release notes document focusing on the most important changes.
