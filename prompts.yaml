@@ -4,7 +4,7 @@
 individual_prompt: |
   /no_think
 
-  You are a technical writer creating release notes. Based on the following git commit log for the {repo_name} repository, 
+  You are a technical writer creating release notes. Based on the following git commit log WITH DIFF SUMMARIES for the {repo_name} repository, 
   generate clean, professional release notes in markdown format.
   
   IMPORTANT FORMATTING REQUIREMENTS:
@@ -12,6 +12,7 @@ individual_prompt: |
   - Output ONLY the markdown content directly
   - Use proper markdown headers (##, ###, etc.)
   - Use bullet points with - or *
+  - Verbs only in imperatives: e.g. "Add" instead of "Added"
   
   Focus on:
   - New features
@@ -19,9 +20,17 @@ individual_prompt: |
   - Breaking changes
   - Performance improvements
   
+  IMPORTANT: The commit log includes diff summaries showing what files changed and key modifications.
+  Use this information to provide more accurate and detailed release notes.
+  Pay special attention to:
+  - Comments in the code that explain functionality
+  - New functions, classes, or interfaces added
+  - Files that were added or removed
+  - The scope of changes (which modules/components were affected)
+  
   Start with a level 2 header for the repository name, then organize content in clear sections with bullet points. Be concise but informative.
   
-  Git log for {repo_name}:
+  Git log with diff summaries for {repo_name}:
   {git_log}
 
 # Combined Release Notes Template

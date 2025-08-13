@@ -43,6 +43,7 @@ dependencies = [
     "PyYAML>=6.0",
     "gitpython>=3.1.30",
     "click>=8.0.0",
+    "tiktoken>=0.5.0",
 ]
 
 [project.optional-dependencies]

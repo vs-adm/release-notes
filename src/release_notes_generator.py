@@ -7,6 +7,7 @@ from datetime import datetime
 
 from .git_collector import GitLogCollector
 from .llm_client import LMStudioClient
+from .diff_summarizer import DiffSummarizer
 
 
 class ReleaseNotesGenerator:
@@ -31,6 +32,11 @@ class ReleaseNotesGenerator:
             model=self.config['api']['model'],
             max_tokens=self.config['api']['max_tokens'],
             temperature=self.config['api']['temperature']
+        )
+        
+        self.diff_summarizer = DiffSummarizer(
+            max_tokens_per_diff=self.config.get('diff_settings', {}).get('max_tokens_per_diff', 8000),
+            max_tokens_total=self.config.get('diff_settings', {}).get('max_tokens_total', 30000)
         )
     
     def _load_config(self, config_path: str) -> dict:
@@ -75,30 +81,45 @@ class ReleaseNotesGenerator:
         output_dir = Path(self.config['output']['root_path']) / release_name
         output_dir.mkdir(parents=True, exist_ok=True)
         
-        # Collect git logs
-        self.logger.info("Collecting git logs from repositories...")
-        git_logs = self.git_collector.collect_all_logs()
+        # Collect git logs with diffs
+        self.logger.info("Collecting git logs and diffs from repositories...")
+        git_data = self.git_collector.collect_all_logs()
         
-        if not git_logs:
+        if not git_data:
             self.logger.error("No git logs collected. Check your repository configuration.")
             return False
         
         # Save raw git logs
-        self._save_raw_logs(git_logs, output_dir)
+        self._save_raw_logs(git_data, output_dir)
         
-        # Generate individual release notes
-        self.logger.info("Generating individual release notes...")
+        # Generate individual release notes with diff summaries
+        self.logger.info("Generating individual release notes with diff summaries...")
         individual_notes = {}
         
-        for repo_name, git_log in git_logs.items():
+        for repo_name, repo_data in git_data.items():
             self.logger.info(f"Processing {repo_name}...")
             
-            # Generate release notes for this repository (git_log already includes full messages)
-            notes = self.llm_client.generate_release_notes(
-                git_log, 
-                self.prompts['individual_prompt'],
-                repo_name
-            )
+            # Create enhanced prompt with diff summaries
+            if 'commits_with_diffs' in repo_data and repo_data['commits_with_diffs']:
+                enhanced_prompt = self.diff_summarizer.create_prompt_with_diffs(
+                    repo_name,
+                    repo_data['commits_with_diffs'],
+                    self.prompts['individual_prompt']
+                )
+                
+                # Generate release notes using the enhanced prompt
+                notes = self.llm_client.generate_release_notes(
+                    "",  # Empty log since it's already in the prompt
+                    enhanced_prompt,
+                    repo_name
+                )
+            else:
+                # Fallback to original method if no diff data
+                notes = self.llm_client.generate_release_notes(
+                    repo_data.get('log', ''),
+                    self.prompts['individual_prompt'],
+                    repo_name
+                )
             
             if notes:
                 individual_notes[repo_name] = notes
@@ -128,22 +149,36 @@ class ReleaseNotesGenerator:
             self.logger.warning("Failed to generate combined release notes")
         
         # Generate summary
-        self._generate_summary(release_name, output_dir, len(git_logs), len(individual_notes))
+        self._generate_summary(release_name, output_dir, len(git_data), len(individual_notes))
         
         self.logger.info(f"Release notes generation completed. Check: {output_dir}")
         return True
     
-    def _save_raw_logs(self, git_logs: Dict[str, str], output_dir: Path):
-        """Save raw git logs to files."""
+    def _save_raw_logs(self, git_data: Dict[str, Dict], output_dir: Path):
+        """Save raw git logs and diff data to files."""
         raw_dir = output_dir / "raw_logs"
         raw_dir.mkdir(exist_ok=True)
         
-        for repo_name, log in git_logs.items():
+        for repo_name, repo_data in git_data.items():
+            # Save the original git log
             log_file = raw_dir / f"{repo_name}_git_log.txt"
             with open(log_file, 'w', encoding='utf-8') as f:
                 f.write(f"Git log for {repo_name}\n")
                 f.write("=" * 50 + "\n\n")
-                f.write(log)
+                f.write(repo_data.get('log', ''))
+            
+            # Save diff summary if available
+            if 'commits_with_diffs' in repo_data and repo_data['commits_with_diffs']:
+                diff_file = raw_dir / f"{repo_name}_diff_summary.txt"
+                with open(diff_file, 'w', encoding='utf-8') as f:
+                    f.write(f"Diff summary for {repo_name}\n")
+                    f.write("=" * 50 + "\n\n")
+                    for commit in repo_data['commits_with_diffs']:
+                        f.write(f"Commit: {commit['hash']} - {commit['author']}\n")
+                        f.write(f"Subject: {commit['subject']}\n")
+                        f.write(f"Files changed: {len(commit.get('files_changed', []))}\n")
+                        f.write(f"Diff size: {commit.get('diff_size', 0)} chars\n")
+                        f.write("-" * 30 + "\n")
     
     def _save_individual_notes(self, repo_name: str, notes: str, output_dir: Path):
         """Save individual release notes to file."""
