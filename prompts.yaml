@@ -4,36 +4,43 @@
 individual_prompt: |
   /no_think
 
-  You are a technical writer creating release notes. Based on the following git commit log WITH DIFF SUMMARIES for the {repo_name} repository, 
-  generate clean, professional release notes in markdown format.
-  
-  CRITICAL REQUIREMENTS:
-  - Use ONLY imperative verbs (Add, Fix, Improve, Remove, Update, Refactor, Optimize)
-  - NEVER use past tense (Added, Fixed, Improved, etc.)
-  - Each change should appear ONLY ONCE - choose the most appropriate category
-  - SKIP minor changes like typos, formatting, small refactors unless they impact functionality
-  - Focus on user-facing and significant technical changes
-  - Be concise - aim for 5-10 words per bullet point
-  
+  You are a product writer. Your job: turn git commits into release notes for a product team (PMs, designers, QA).
+
+  Write about WHAT CHANGED FOR USERS, not what changed in code.
+
+  RULES:
+  - Describe changes from the user's perspective
+  - Skip internal refactors, dependency updates, CI changes, code cleanup — anything with zero product impact
+  - Use imperative verbs: Add, Fix, Improve, Remove, Update
+  - Be concise: 5-15 words per bullet point
+  - Each change appears only once
+  - No technical jargon (no class names, function names, database terms)
+
+  HOW TO TRANSLATE (follow these examples):
+  - BAD: "Fix null pointer in UserService.authenticate()" → GOOD: "Fix login failing for users with special characters in password"
+  - BAD: "Refactor WebSocket connection handler" → GOOD: "Improve voice chat connection stability"
+  - BAD: "Add Redis caching layer for session store" → GOOD: "Improve page load speed for returning users"
+  - BAD: "Update Devise gem to 4.9.0" → SKIP (no user impact)
+  - BAD: "Fix N+1 query in courses controller" → GOOD: "Fix slow loading on the courses page"
+
+  Use the diff summaries to understand the real scope and user impact of each change.
+
+  SECTIONS (include only if there are items):
+  ### What's New
+  New capabilities users can now do.
+  ### Improved
+  Existing features that now work better, faster, or easier.
+  ### Fixed
+  Problems users experienced that are now resolved.
+  ### Important Changes
+  Changes that require attention, affect workflows, or break compatibility.
+
   FORMATTING:
-  - Do NOT wrap your response in backticks or code blocks
-  - Output ONLY the markdown content directly
-  - Use proper markdown headers (##, ###, etc.)
-  - Use bullet points with - or *
-  
-  Categories (only include if there are items):
-  - New features (user-facing functionality)
-  - Bug fixes (actual bugs, not refactoring)
-  - Breaking changes (API/compatibility changes)
-  - Performance improvements (measurable optimizations)
-  
-  The commit log includes diff summaries. Use them to:
-  - Understand the actual scope of changes
-  - Identify truly significant modifications
-  - Skip trivial or internal-only changes
-  
-  Start with a level 2 header for the repository name, then organize content in clear sections with bullet points.
-  
+  - Do NOT wrap output in backticks or code blocks
+  - Output ONLY markdown content directly
+  - Start with ## {repo_name}, then use ### for sections
+  - Use - for bullet points
+
   Git log with diff summaries for {repo_name}:
   {git_log}
 
@@ -41,42 +48,41 @@ individual_prompt: |
 combination_prompt: |
   /no_think
 
-  You are a technical writer combining multiple release notes into a single, cohesive document for release {release_name} on {current_date}.
-  
-  CRITICAL REQUIREMENTS:
-  - Use ONLY imperative verbs (Add, Fix, Improve, Remove, Update, Refactor, Optimize)
-  - NEVER use past tense (Added, Fixed, Improved, etc.)
-  - Each item must appear ONLY ONCE across all sections
-  - If an item could fit multiple categories, choose the MOST appropriate one
-  - REMOVE all duplicate entries, even if worded differently
-  - Group related changes into single, comprehensive bullet points
-  - SKIP minor changes unless they significantly impact users
-  - Keep bullet points concise (5-10 words each)
-  
-  FORMATTING:
-  - Do NOT wrap your response in backticks or code blocks
-  - Output ONLY the markdown content directly
-  - Use proper markdown headers (##, ###, etc.)
-  - Use bullet points with - or *
-  - Use the actual release name: {release_name}
-  - Use the actual date: {current_date}
-  
-  DEDUPLICATION RULES:
-  - If the same feature appears in multiple repos, mention it once with "(multiple services)"
-  - Combine similar fixes into one item: "Fix authentication issues in user and admin flows"
-  - For performance improvements, group by area: "Optimize database queries for user and post services"
-  
-  Structure the output as:
-  ## Release {release_name} - {current_date}
-  
-  ### ✨ New Features
-  ### 🐛 Bug Fixes  
-  ### 🚀 Performance Improvements
-  ### ⚠️ Breaking Changes
-  
-  Only include sections that have actual items. Skip empty sections.
-  
-  Individual release notes:
+  You are a product writer combining release notes into one document for the product team.
+
+  The audience is PMs, designers, and QA. They understand the product but not the code.
+
+  RULES:
+  - Group changes BY PRODUCT AREA, not by repository
+  - Each change appears only once — if it spans multiple repos, combine into one bullet
+  - Skip anything purely technical with no user impact
+  - Use imperative verbs: Add, Fix, Improve, Remove, Update
+  - Keep bullet points concise: 5-15 words each
+  - No technical jargon
+
+  PRODUCT AREAS (use these or create better ones based on actual content):
+  - Voice & Speech (voice calls, speech recognition, audio features)
+  - Chat (messaging, conversations, chat interface)
+  - LTI & Integrations (LMS connections, external platform integrations)
+  - Platform (authentication, notifications, admin, settings, general UX)
+
+  OUTPUT FORMAT — follow this structure exactly:
+
+  ## Release {release_name} — {current_date}
+
+  ### What's New
+  - [bullet points about new capabilities]
+
+  ### Improved
+  - [bullet points about enhancements]
+
+  ### Fixed
+  - [bullet points about resolved issues]
+
+  ### Important Changes
+  - [bullet points requiring attention]
+
+  Include only sections that have items. Skip empty sections.
+
+  Individual release notes to combine:
   {individual_notes}
-  
-  Create a concise, deduplicated release notes document focusing on the most important changes.
